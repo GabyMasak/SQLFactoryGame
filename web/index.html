@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>The Beginning</title>
+
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #game {
+            background-color: #242424;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+
+            width: 500px;
+            max-width: 80%;
+        }
+
+        #dialogue {
+            font-size: 20px;
+            line-height: 1.6;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+
+            background-color: #4CAF50;
+            color: white;
+
+            border: none;
+            border-radius: 6px;
+
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <h1>The Beginning</h1>
+
+    <p id="dialogue">Loading game...</p>
+
+    <button id="continue-button" disabled>
+        Continue
+    </button>
+
+</div>
+
+<script type="module">
+
+    import init, { Game } from "./pkg/SQLFactoryGame.js";
+
+    async function startGame() {
+
+        await init();
+
+        const game = new Game();
+
+        const dialogueElement =
+            document.getElementById("dialogue");
+
+        const continueButton =
+            document.getElementById("continue-button");
+
+        function updateScreen() {
+
+            dialogueElement.textContent =
+                game.current_dialogue();
+
+            if (game.is_finished()) {
+                continueButton.style.display = "none";
+            }
+        }
+
+        continueButton.addEventListener("click", () => {
+
+            game.continue_dialogue();
+
+            updateScreen();
+
+        });
+
+        updateScreen();
+        continueButton.disabled = false;
+    }
+
+    startGame().catch(error => {
+        console.error(error);
+        document.getElementById("dialogue").textContent =
+            "Unable to load the game. Check the browser console.";
+    });
+
+</script>
+
+</body>
+</html>
