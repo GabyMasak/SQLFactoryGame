@@ -79,6 +79,11 @@ impl Game {
         true
     }
 
+    // Return the player's name to JavaScript
+    pub fn player_name(&self) -> String {
+        self.player_name.clone()
+    }
+
     pub fn continue_dialogue(&mut self) {
         if !self.is_finished() && !self.is_name_prompt() {
             self.dialogue_index += 1;

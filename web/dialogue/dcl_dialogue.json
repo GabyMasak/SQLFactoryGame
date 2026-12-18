@@ -1,0 +1,50 @@
+[
+  {
+    "speaker": "Plant Manager",
+    "text": "Ah! The Control Department! Excellent choice, {player_name}!"
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "You know, most temporary employees start by moving boxes. You've somehow skipped straight to Database Administrator!"
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "This department handles database permissions. We decide who can access information and what they're allowed to do with it."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "For example, some employees need to see inventory records, while others need permission to update them."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "And some employees should absolutely NOT be allowed anywhere near the payroll database!"
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "We manage these permissions using two SQL commands: GRANT and REVOKE."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "GRANT gives a user permission to perform an operation. REVOKE takes that permission away."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "You know, {player_name}, if you're already handling Database Administrator responsibilities, maybe I really can take that vacation I've been dreaming about..."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Anyway! Corporate will send us orders explaining which permissions need to be granted or revoked."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Your job will be to translate those instructions into SQL statements."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Don't worry, we'll walk through everything together."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Now, let's get your workstation ready!"
+  }
+]

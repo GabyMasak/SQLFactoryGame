@@ -463,6 +463,149 @@
             display: none;
         }
 
+        /* DCL Workstation */
+        #dcl-workstation {
+            position: absolute;
+            top: 18%;
+            left: 50%;
+            transform: translateX(-50%);
+
+            width: 84%;
+            max-height: 66%;
+            overflow-y: auto;
+
+            padding: 20px;
+
+            background: rgba(22, 37, 58, 0.97);
+            color: white;
+
+            border: 3px solid #8ca5bd;
+            border-radius: 16px;
+
+            text-align: center;
+            z-index: 6;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        #dcl-workstation[hidden] {
+            display: none;
+        }
+
+        #dcl-workstation h2 {
+            color: #f4c95d;
+            margin-top: 0;
+        }
+
+        .workstation-subtitle {
+            color: #c7dbe8;
+            margin-bottom: 20px;
+        }
+
+        /* Corporate Order */
+
+        #corporate-order {
+            background: #fff1c8;
+            color: #292929;
+
+            padding: 15px;
+
+            border-left: 6px solid #d39d29;
+            border-radius: 10px;
+
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        #corporate-order h3 {
+            margin-top: 0;
+        }
+
+        /* SQL Preview */
+
+        #sql-panel {
+            background: #101923;
+
+            border: 2px solid #496d88;
+            border-radius: 10px;
+
+            padding: 15px;
+            margin-bottom: 20px;
+
+            text-align: left;
+        }
+
+        #sql-panel h3 {
+            color: #a7d8ff;
+            margin-top: 0;
+        }
+
+        #sql-preview {
+            color: #8fe69d;
+
+            font-family: Consolas, monospace;
+            font-size: 15px;
+
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+
+            margin: 0;
+        }
+
+        /* Workstation Buttons */
+
+        #workstation-controls {
+            background: #304b61;
+
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        #workstation-controls h3 {
+            color: #f4c95d;
+            margin-top: 0;
+        }
+
+        #workstation-controls button {
+            padding: 12px 25px;
+            margin: 5px;
+
+            background: #666b73;
+            color: #d3d3d3;
+
+            border: 2px solid #888;
+            border-radius: 8px;
+
+            font-size: 16px;
+            font-weight: bold;
+
+            cursor: not-allowed;
+        }
+
+        .coming-soon {
+            color: #c7dbe8;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        /* Mobile adjustments */
+
+        @media (max-width: 600px) {
+
+            #dcl-workstation {
+                width: 94%;
+                padding: 12px;
+            }
+
+            #sql-preview {
+                font-size: 12px;
+            }
+
+            #workstation-controls button {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
 
@@ -571,6 +714,55 @@
 
     </div>
 
+    <!-- DCL Workstation -->
+
+    <section id="dcl-workstation" hidden>
+
+        <h2>🔐 DCL Department</h2>
+
+        <p class="workstation-subtitle">
+            Database Administrator Workstation
+        </p>
+
+        <div id="corporate-order">
+
+            <h3>📋 Corporate Order</h3>
+
+            <p id="order-text">
+                Waiting for instructions from Corporate...
+            </p>
+
+        </div>
+
+        <div id="sql-panel">
+
+            <h3>SQL Workstation</h3>
+
+            <pre id="sql-preview">GRANT privileges ON TABLE object_name TO user;
+REVOKE privileges ON TABLE object_name FROM user;</pre>
+
+        </div>
+
+        <div id="workstation-controls">
+
+            <h3>Choose an Action</h3>
+
+            <button type="button" disabled>
+                GRANT
+            </button>
+
+            <button type="button" disabled>
+                REVOKE
+            </button>
+
+            <p class="coming-soon">
+                Training exercises will be available soon!
+            </p>
+
+        </div>
+
+    </section>
+
     <div id="controls">
 
         <button
@@ -600,35 +792,9 @@
         await init();
 
         const game = new Game();
+        console.log("Rust game initialized.");
 
-        // DCL Department dialogue
-
-        const dclDialogue = [
-            "Ah! The Control Department! Excellent choice, {player_name}!",
-
-            "You know, most temporary employees start by moving boxes. You've somehow skipped straight to Database Administrator!",
-
-            "This department handles database permissions. We decide who can access information and what they're allowed to do with it.",
-
-            "For example, some employees need to see inventory records, while others need permission to update them.",
-
-            "And some employees should absolutely NOT be allowed anywhere near the payroll database!",
-
-            "We manage these permissions using two SQL commands: GRANT and REVOKE.",
-
-            "GRANT gives a user permission to perform an operation. REVOKE takes that permission away.",
-
-            "You know, {player_name}, if you're already handling Database Administrator responsibilities, maybe I really can take that vacation I've been dreaming about...",
-
-            "Anyway! Corporate will send us orders explaining which permissions need to be granted or revoked.",
-
-            "Your job will be to translate those instructions into SQL statements.",
-
-            "Don't worry, we'll walk through everything together.",
-
-            "Now, let's get your workstation ready!"
-        ];
-
+        let dclDialogue = [];
         let dclDialogueIndex = 0;
         let dclMode = false;
 
@@ -656,6 +822,9 @@
         const departmentMenu =
             document.getElementById("department-menu");
 
+        const dclWorkstation =
+            document.getElementById("dcl-workstation");
+
         const speechBubble =
             document.getElementById("speech-bubble");
 
@@ -664,49 +833,149 @@
 
         // Start the DCL introduction
 
-        function startDclIntroduction() {
+        // function startDclIntroduction() {
+        //
+        //     dclMode = true;
+        //     dclDialogueIndex = 0;
+        //
+        //     departmentMenu.hidden = true;
+        //
+        //     characterElement.style.display = "";
+        //     speechBubble.style.display = "";
+        //
+        //     speakerElement.style.display = "";
+        //     speakerElement.textContent = "Plant Manager";
+        //
+        //     continueButton.style.display = "";
+        //     document.getElementById("back-to-menu").hidden = false;
+        //
+        //     nameForm.hidden = true;
+        //
+        //     showDclDialogue();
+        // }
+        async function startDclIntroduction() {
 
-            dclMode = true;
+            console.log("Starting DCL introduction");
+
+            // Reset DCL state
             dclDialogueIndex = 0;
+            dclMode = false;
 
+            // Hide other screens
             departmentMenu.hidden = true;
+            dclWorkstation.hidden = true;
 
+            // Show the Plant Manager
             characterElement.style.display = "";
             speechBubble.style.display = "";
 
             speakerElement.style.display = "";
             speakerElement.textContent = "Plant Manager";
 
-            continueButton.style.display = "";
-            document.getElementById("back-to-menu").hidden = false;
-
             nameForm.hidden = true;
 
-            showDclDialogue();
+            // Show loading message
+            dialogueElement.textContent = "Loading DCL introduction...";
+
+            // Temporarily disable Continue
+            continueButton.style.display = "";
+            continueButton.disabled = true;
+
+            document.getElementById("back-to-menu").hidden = false;
+
+            try {
+
+                // Load the DCL JSON file
+                const response = await fetch(
+                    "./dialogue/dcl_dialogue.json"
+                );
+
+                console.log("DCL response status:", response.status);
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Could not load DCL dialogue. Status: " +
+                        response.status
+                    );
+                }
+
+                dclDialogue = await response.json();
+
+                console.log("DCL dialogue loaded:", dclDialogue);
+
+                // Validate the dialogue
+                if (!Array.isArray(dclDialogue) ||
+                    dclDialogue.length === 0 ||
+                    !dclDialogue.every(entry =>
+                        typeof entry.speaker === "string" &&
+                        typeof entry.text === "string"
+                    )) {
+
+                    throw new Error("Invalid DCL dialogue format.");
+                }
+
+                // Activate DCL dialogue mode
+                dclMode = true;
+
+                // Display the first dialogue
+                showDclDialogue();
+
+                // Enable Continue
+                continueButton.disabled = false;
+
+            } catch (error) {
+
+                console.error("DCL loading failed:", error);
+
+                dialogueElement.textContent =
+                    "Sorry! The DCL introduction could not load. " +
+                    "Please return to Departments and try again.";
+
+                continueButton.style.display = "none";
+
+            }
         }
 
 
 // Display the current DCL dialogue
-
         function showDclDialogue() {
-
+            const entry = dclDialogue[dclDialogueIndex];
+            if (!entry) {
+                showDclWorkstation();
+                return;
+            }
             const playerName = game.player_name();
-
-            const text = dclDialogue[dclDialogueIndex];
-
+            speakerElement.textContent = entry.speaker;
             dialogueElement.textContent =
-                text.replaceAll("{player_name}", playerName);
+                entry.text.replaceAll("{player_name}", playerName);
         }
 
+        // Display the DCL workstation
+        function showDclWorkstation() {
+            // Exit DCL dialogue mode
+            dclMode = false;
+            // Hide department selection
+            departmentMenu.hidden = true;
+            // Hide Plant Manager dialogue
+            speechBubble.style.display = "none";
+            // Display DCL workstation
+            dclWorkstation.hidden = false;
+            // Keep navigation available
+            document.getElementById("back-to-menu").hidden = false;
+            // Hide Continue
+            continueButton.style.display = "none";
+            // Keep Plant Manager illustration visible
+            characterElement.style.display = "";
+        }
 
         // Return to the department menu
         function returnToDepartmentMenu() {
-
             dclMode = false;
-
+            dclWorkstation.hidden = true;
             document.getElementById("back-to-menu").hidden = true;
-
-            updateScreen();
+            speechBubble.style.display = "none";
+            continueButton.style.display = "none";
+            departmentMenu.hidden = false;
         }
 
         // Return to department selection
@@ -755,20 +1024,23 @@
 
         // Handle Continue button
         continueButton.addEventListener("click", () => {
-            // Advance the DCL introduction if we're in DCL mode.
+            // Handle the DCL introduction
             if (dclMode) {
                 dclDialogueIndex += 1;
                 if (dclDialogueIndex < dclDialogue.length) {
                     showDclDialogue();
                 } else {
-                    returnToDepartmentMenu();
+                    // The DCL introduction is finished
+                    showDclWorkstation();
                 }
                 return;
             }
 
-            // Otherwise advance the original game introduction.
-            game.continue_dialogue();
-            updateScreen();
+            // Handle the original factory introduction
+            if (!game.is_finished()) {
+                game.continue_dialogue();
+                updateScreen();
+            }
 
         });
 
@@ -858,9 +1130,16 @@
                 const department = button.dataset.department;
                 // Start the DCL introduction.
                 if (department === "DCL") {
+                    // startDclIntroduction().catch(error => {
+                    //     console.error("DCL loading error:", error);
+                    //     departmentDescription.textContent =
+                    //         "Unable to open the DCL Department. Please try again.";
+                    // });
+                    // return;
                     startDclIntroduction();
                     return;
                 }
+
                 // Preserve existing selection behavior.
                 departmentButtons.forEach(otherButton => {
                     otherButton.classList.remove("selected");
@@ -875,23 +1154,16 @@
 
 
         // Start the game
-
         updateScreen();
-
         continueButton.disabled = false;
-
     }
 
 
     // Handle initialization errors
-
     startGame().catch(error => {
-
         console.error(error);
-
         document.getElementById("dialogue").textContent =
             "Unable to load game. Check the console.";
-
     });
 
 </script>
