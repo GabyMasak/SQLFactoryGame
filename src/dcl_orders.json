@@ -1,0 +1,30 @@
+[
+  {
+    "order": "Corporate Order #001: Grant {player_name} full privileges on the production_orders table.",
+    "action": "GRANT",
+    "privilege": "ALL PRIVILEGES",
+    "table": "production_orders",
+    "user": "{player_name}"
+  },
+  {
+    "order": "Corporate Order #002: Sam should no longer be allowed to view payroll records. Revoke SELECT on the payroll table.",
+    "action": "REVOKE",
+    "privilege": "SELECT",
+    "table": "payroll",
+    "user": "Sam"
+  },
+  {
+    "order": "Corporate Order #003: Alex needs permission to read inventory records. Grant SELECT on the inventory table.",
+    "action": "GRANT",
+    "privilege": "SELECT",
+    "table": "inventory",
+    "user": "Alex"
+  },
+  {
+    "order": "Corporate Order #004: Jordan should no longer be able to update shipping records. Revoke UPDATE on the shipments table.",
+    "action": "REVOKE",
+    "privilege": "UPDATE",
+    "table": "shipments",
+    "user": "Jordan"
+  }
+]

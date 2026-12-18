@@ -332,9 +332,82 @@
             transition: background 0.2s, transform 0.2s;
         }
 
-        .department-button:hover {
+        /* Only available buttons visually brighten */
+
+        .department-button:not(:disabled):hover {
             background: linear-gradient(#5689b0, #38658b);
             transform: translateY(-2px);
+        }
+
+        /* Unavailable departments */
+
+        .department-button:disabled {
+            background: #666b73;
+            color: #d3d3d3;
+            border-color: #888888;
+            opacity: 0.75;
+            cursor: not-allowed;
+            transform: none;
+
+            /* Allow the parent container to receive hover */
+            pointer-events: none;
+        }
+
+        /* Container around each department */
+
+        .department-option {
+            position: relative;
+            width: 100%;
+        }
+
+        /* Department description speech bubble */
+
+        .department-tooltip {
+            display: none;
+
+            position: relative;
+            margin-top: 10px;
+            padding: 14px 18px;
+
+            background: #fff8eb;
+            color: #263449;
+
+            border: 2px solid #263449;
+            border-radius: 14px;
+
+            font-size: 15px;
+            line-height: 1.5;
+            text-align: left;
+
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Speech bubble pointer */
+
+        .department-tooltip::before {
+            content: "";
+
+            position: absolute;
+            bottom: 100%;
+            left: 25px;
+
+            border: 10px solid transparent;
+            border-bottom-color: #263449;
+        }
+
+        /* Reveal bubble when hovering or keyboard focusing */
+
+        .department-option:hover .department-tooltip,
+        .department-option:focus-within .department-tooltip {
+            display: block;
+        }
+
+        /* Keyboard focus on department container */
+
+        .department-option:focus-visible {
+            outline: 2px solid #f4c95d;
+            outline-offset: 3px;
+            border-radius: 10px;
         }
 
         .department-button:focus-visible {
@@ -423,24 +496,43 @@
 
         <div id="department-buttons">
 
-            <button type="button" class="department-button" data-department="DDL">
-                DDL - Data Definition Language
+            <button
+                    type="button"
+                    class="department-button"
+                    data-department="DDL"
+                    disabled>
+                🔒 DDL - Data Definition Language
             </button>
 
-            <button type="button" class="department-button" data-department="DML">
-                DML - Data Manipulation Language
+            <button
+                    type="button"
+                    class="department-button"
+                    data-department="DML"
+                    disabled>
+                🔒 DML - Data Manipulation Language
             </button>
 
-            <button type="button" class="department-button" data-department="DQL">
-                DQL - Data Query Language
+            <button
+                    type="button"
+                    class="department-button"
+                    data-department="DQL"
+                    disabled>
+                🔒 DQL - Data Query Language
             </button>
 
-            <button type="button" class="department-button" data-department="DCL">
+            <button
+                    type="button"
+                    class="department-button"
+                    data-department="DCL">
                 DCL - Data Control Language
             </button>
 
-            <button type="button" class="department-button" data-department="DTL">
-                DTL - Data Transaction Language
+            <button
+                    type="button"
+                    class="department-button"
+                    data-department="DTL"
+                    disabled>
+                🔒 DTL - Data Transaction Language
             </button>
 
         </div>
@@ -608,9 +700,49 @@
         const departmentButtons =
             document.querySelectorAll(".department-button");
 
+
+        // Add hover descriptions to every department
+
+        departmentButtons.forEach(button => {
+
+            const department = button.dataset.department;
+
+            // Create a container around the button
+            const option = document.createElement("div");
+
+            option.className = "department-option";
+            option.tabIndex = 0;
+
+            // Create the description bubble
+            const tooltip = document.createElement("div");
+
+            tooltip.className = "department-tooltip";
+
+            tooltip.textContent =
+                departmentDescriptions[department];
+
+            // Insert the container before the button
+            button.parentNode.insertBefore(option, button);
+
+            // Move the button inside the container
+            option.appendChild(button);
+
+            // Add the tooltip to the container
+            option.appendChild(tooltip);
+
+        });
+
+
+        // Handle department selection
+
         departmentButtons.forEach(button => {
 
             button.addEventListener("click", () => {
+
+                // Ignore disabled departments
+                if (button.disabled) {
+                    return;
+                }
 
                 const department = button.dataset.department;
 
