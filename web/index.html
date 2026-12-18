@@ -433,6 +433,36 @@
             display: none;
         }
 
+        /* DCL navigation */
+
+        #controls {
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        #back-to-menu {
+            background: #385875;
+            color: white;
+
+            border: 2px solid #91bbda;
+            border-radius: 12px;
+
+            padding: 12px 18px;
+
+            font-size: clamp(13px, 2vw, 18px);
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        #back-to-menu:hover {
+            background: #4c779b;
+        }
+
+        #back-to-menu[hidden] {
+            display: none;
+        }
+
     </style>
 </head>
 
@@ -543,7 +573,17 @@
 
     <div id="controls">
 
-        <button id="continue-button" disabled>
+        <button
+                type="button"
+                id="back-to-menu"
+                hidden>
+            ← Departments
+        </button>
+
+        <button
+                type="button"
+                id="continue-button"
+                disabled>
             Continue ▶
         </button>
 
@@ -560,6 +600,37 @@
         await init();
 
         const game = new Game();
+
+        // DCL Department dialogue
+
+        const dclDialogue = [
+            "Ah! The Control Department! Excellent choice, {player_name}!",
+
+            "You know, most temporary employees start by moving boxes. You've somehow skipped straight to Database Administrator!",
+
+            "This department handles database permissions. We decide who can access information and what they're allowed to do with it.",
+
+            "For example, some employees need to see inventory records, while others need permission to update them.",
+
+            "And some employees should absolutely NOT be allowed anywhere near the payroll database!",
+
+            "We manage these permissions using two SQL commands: GRANT and REVOKE.",
+
+            "GRANT gives a user permission to perform an operation. REVOKE takes that permission away.",
+
+            "You know, {player_name}, if you're already handling Database Administrator responsibilities, maybe I really can take that vacation I've been dreaming about...",
+
+            "Anyway! Corporate will send us orders explaining which permissions need to be granted or revoked.",
+
+            "Your job will be to translate those instructions into SQL statements.",
+
+            "Don't worry, we'll walk through everything together.",
+
+            "Now, let's get your workstation ready!"
+        ];
+
+        let dclDialogueIndex = 0;
+        let dclMode = false;
 
         const speakerElement =
             document.getElementById("speaker");
@@ -591,23 +662,73 @@
         const departmentDescription =
             document.getElementById("department-description");
 
+        // Start the DCL introduction
+
+        function startDclIntroduction() {
+
+            dclMode = true;
+            dclDialogueIndex = 0;
+
+            departmentMenu.hidden = true;
+
+            characterElement.style.display = "";
+            speechBubble.style.display = "";
+
+            speakerElement.style.display = "";
+            speakerElement.textContent = "Plant Manager";
+
+            continueButton.style.display = "";
+            document.getElementById("back-to-menu").hidden = false;
+
+            nameForm.hidden = true;
+
+            showDclDialogue();
+        }
+
+
+// Display the current DCL dialogue
+
+        function showDclDialogue() {
+
+            const playerName = game.player_name();
+
+            const text = dclDialogue[dclDialogueIndex];
+
+            dialogueElement.textContent =
+                text.replaceAll("{player_name}", playerName);
+        }
+
+
+        // Return to the department menu
+        function returnToDepartmentMenu() {
+
+            dclMode = false;
+
+            document.getElementById("back-to-menu").hidden = true;
+
+            updateScreen();
+        }
+
+        // Return to department selection
+
+        const backToMenuButton =
+            document.getElementById("back-to-menu");
+
+        backToMenuButton.addEventListener("click", () => {
+
+            returnToDepartmentMenu();
+
+        });
 
         // Update the game screen
-
         function updateScreen() {
-
             if (game.is_finished()) {
-
                 // Hide the introduction dialogue
                 speechBubble.style.display = "none";
-
                 continueButton.style.display = "none";
-
                 nameForm.hidden = true;
-
                 // Show the factory departments
                 departmentMenu.hidden = false;
-
                 return;
             }
 
@@ -620,57 +741,51 @@
 
             // Check whether the player must enter a name
             if (game.is_name_prompt()) {
-
                 nameForm.hidden = false;
-
                 continueButton.style.display = "none";
-
                 nameError.hidden = true;
-
                 nameInput.focus();
 
             } else {
-
                 nameForm.hidden = true;
-
                 continueButton.style.display = "";
-
             }
         }
 
 
         // Handle Continue button
-
         continueButton.addEventListener("click", () => {
+            // Advance the DCL introduction if we're in DCL mode.
+            if (dclMode) {
+                dclDialogueIndex += 1;
+                if (dclDialogueIndex < dclDialogue.length) {
+                    showDclDialogue();
+                } else {
+                    returnToDepartmentMenu();
+                }
+                return;
+            }
 
+            // Otherwise advance the original game introduction.
             game.continue_dialogue();
-
             updateScreen();
 
         });
 
 
         // Handle player name entry
-
         nameForm.addEventListener("submit", (event) => {
-
             event.preventDefault();
-
             const enteredName = nameInput.value.trim();
-
             if (game.set_player_name(enteredName)) {
-
                 nameError.hidden = true;
-
                 updateScreen();
 
             } else {
-
                 nameError.textContent =
                     "Please enter a name between 1 and 24 characters.";
 
                 nameError.hidden = false;
-
                 nameInput.focus();
 
             }
@@ -736,30 +851,24 @@
         // Handle department selection
 
         departmentButtons.forEach(button => {
-
             button.addEventListener("click", () => {
-
-                // Ignore disabled departments
                 if (button.disabled) {
                     return;
                 }
-
                 const department = button.dataset.department;
-
-                // Remove previous selection
+                // Start the DCL introduction.
+                if (department === "DCL") {
+                    startDclIntroduction();
+                    return;
+                }
+                // Preserve existing selection behavior.
                 departmentButtons.forEach(otherButton => {
-
                     otherButton.classList.remove("selected");
-
                 });
 
-                // Highlight selected department
                 button.classList.add("selected");
-
-                // Display department information
                 departmentDescription.textContent =
                     departmentDescriptions[department];
-
             });
 
         });
