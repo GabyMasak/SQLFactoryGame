@@ -38,6 +38,42 @@
   },
   {
     "speaker": "Plant Manager",
-    "text": "Ready? Great! Let's get to work!"
+    "text": "Now, {player_name}, before I send you off to work, there's something you should know."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "SQL Factory is divided into five departments. Each one handles a different part of our operations."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "First, there's the Definition Department, where we build and maintain the structure of our databases."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Next is the Manipulation Department. They're responsible for adding, updating, and removing information."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Then there's the Query Department. Those folks are always looking things up!"
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Our Control Department handles permissions and makes sure everyone has the right access."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Finally, the Transaction Department makes sure our database operations are properly saved or rolled back."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Each department specializes in a different SQL language category (a sublanguage): DDL, DML, DQL, DCL, or DTL."
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "As our newest temporary employee, you'll eventually get to work in all five!"
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "But let's not get ahead of ourselves. Take a look at the departments and see where you'd like to begin!"
   }
 ]

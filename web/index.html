@@ -264,6 +264,102 @@
                 font-size: 14px;
             }
         }
+        /* Department selection menu */
+
+        #department-menu {
+            position: absolute;
+            top: 19%;
+            left: 50%;
+            transform: translateX(-50%);
+
+            width: 76%;
+            max-height: 65%;
+            padding: 22px;
+
+            background: rgba(22, 37, 58, 0.97);
+            border: 3px solid #8ca5bd;
+            border-radius: 18px;
+
+            color: white;
+            text-align: center;
+            z-index: 6;
+            overflow-y: auto;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        #department-menu[hidden] {
+            display: none;
+        }
+
+        #department-menu h2 {
+            color: #f4c95d;
+            font-size: clamp(18px, 3vw, 30px);
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .department-instruction {
+            color: #dce8f3;
+            font-size: clamp(12px, 1.8vw, 17px);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* Five vertically stacked buttons */
+
+        #department-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .department-button {
+            display: block;
+            width: 100%;
+            padding: 14px 12px;
+
+            background: linear-gradient(#416d91, #284d70);
+            color: white;
+
+            border: 2px solid #86b2d1;
+            border-radius: 10px;
+
+            font-size: clamp(12px, 2vw, 18px);
+            font-weight: bold;
+
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .department-button:hover {
+            background: linear-gradient(#5689b0, #38658b);
+            transform: translateY(-2px);
+        }
+
+        .department-button:focus-visible {
+            outline: 3px solid #f4c95d;
+            outline-offset: 3px;
+        }
+
+        .department-button.selected {
+            background: linear-gradient(#53b957, #2d813b);
+            border-color: #a6efa5;
+        }
+
+        /* Department description */
+
+        #department-description {
+            margin-top: 18px;
+            color: #f4c95d;
+            font-size: clamp(13px, 2vw, 18px);
+            line-height: 1.5;
+        }
+
+        #department-description:empty {
+            display: none;
+        }
+
     </style>
 </head>
 
@@ -316,6 +412,43 @@
 
     </div>
 
+    <div id="department-menu" hidden>
+
+        <h2>Choose Your Department</h2>
+
+        <p class="department-instruction">
+            Welcome to SQL Factory!
+            Select a department to learn more.
+        </p>
+
+        <div id="department-buttons">
+
+            <button type="button" class="department-button" data-department="DDL">
+                DDL - Data Definition Language
+            </button>
+
+            <button type="button" class="department-button" data-department="DML">
+                DML - Data Manipulation Language
+            </button>
+
+            <button type="button" class="department-button" data-department="DQL">
+                DQL - Data Query Language
+            </button>
+
+            <button type="button" class="department-button" data-department="DCL">
+                DCL - Data Control Language
+            </button>
+
+            <button type="button" class="department-button" data-department="DTL">
+                DTL - Data Transaction Language
+            </button>
+
+        </div>
+
+        <p id="department-description" aria-live="polite"></p>
+
+    </div>
+
     <div id="controls">
 
         <button id="continue-button" disabled>
@@ -357,31 +490,43 @@
         const nameError =
             document.getElementById("name-error");
 
+        const departmentMenu =
+            document.getElementById("department-menu");
+
+        const speechBubble =
+            document.getElementById("speech-bubble");
+
+        const departmentDescription =
+            document.getElementById("department-description");
+
+
+        // Update the game screen
+
         function updateScreen() {
 
             if (game.is_finished()) {
 
-                speakerElement.style.display = "none";
-                characterElement.style.display = "none";
-
-                dialogueElement.textContent =
-                    "End of Introduction";
+                // Hide the introduction dialogue
+                speechBubble.style.display = "none";
 
                 continueButton.style.display = "none";
+
                 nameForm.hidden = true;
+
+                // Show the factory departments
+                departmentMenu.hidden = false;
 
                 return;
             }
 
-            speakerElement.style.display = "";
-            characterElement.style.display = "";
-
+            // Display normal dialogue
             speakerElement.textContent =
                 game.current_speaker();
 
             dialogueElement.textContent =
                 game.current_dialogue();
 
+            // Check whether the player must enter a name
             if (game.is_name_prompt()) {
 
                 nameForm.hidden = false;
@@ -389,6 +534,7 @@
                 continueButton.style.display = "none";
 
                 nameError.hidden = true;
+
                 nameInput.focus();
 
             } else {
@@ -400,7 +546,8 @@
             }
         }
 
-        // Advance normal dialogue
+
+        // Handle Continue button
 
         continueButton.addEventListener("click", () => {
 
@@ -409,6 +556,7 @@
             updateScreen();
 
         });
+
 
         // Handle player name entry
 
@@ -437,10 +585,64 @@
 
         });
 
+
+        // Factory department descriptions
+
+        const departmentDescriptions = {
+
+            DDL: "Definition Department: Build and modify database structures.",
+
+            DML: "Manipulation Department: Add, update, and remove records.",
+
+            DQL: "Query Department: Retrieve information using SQL queries.",
+
+            DCL: "Control Department: Manage database permissions.",
+
+            DTL: "Transaction Department: Save or roll back database operations."
+
+        };
+
+
+        // Handle department selection
+
+        const departmentButtons =
+            document.querySelectorAll(".department-button");
+
+        departmentButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const department = button.dataset.department;
+
+                // Remove previous selection
+                departmentButtons.forEach(otherButton => {
+
+                    otherButton.classList.remove("selected");
+
+                });
+
+                // Highlight selected department
+                button.classList.add("selected");
+
+                // Display department information
+                departmentDescription.textContent =
+                    departmentDescriptions[department];
+
+            });
+
+        });
+
+
+        // Start the game
+
         updateScreen();
 
         continueButton.disabled = false;
+
     }
+
+
+    // Handle initialization errors
 
     startGame().catch(error => {
 
