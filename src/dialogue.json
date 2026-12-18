@@ -9,6 +9,19 @@
   },
   {
     "speaker": "Plant Manager",
+    "text": "Oh! Where are my manners? What should I call you?",
+    "name_prompt": true
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "{player_name}! Wonderful to meet you. We're lucky to have you!"
+  },
+  {
+    "speaker": "Plant Manager",
+    "text": "Now, {player_name}, we're in a bit of a predicament."
+  },
+  {
+    "speaker": "Plant Manager",
     "text": "Our Computer called in sick this morning. Something about a virus. You know how it is."
   },
   {
@@ -17,7 +30,7 @@
   },
   {
     "speaker": "Plant Manager",
-    "text": "That's where you come in. We need someone to keep this factory running."
+    "text": "That's where you come in, {player_name}. We need someone to keep this factory running."
   },
   {
     "speaker": "Plant Manager",
