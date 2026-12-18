@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>The Beginning</title>
+    <title>SQLFactoryGame</title>
 
     <style>
         body {
@@ -53,6 +53,11 @@
         button:hover {
             background-color: #45a049;
         }
+
+        button:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 
@@ -60,7 +65,7 @@
 
 <div id="game">
 
-    <h1>The Beginning</h1>
+    <h1>SQL Factory 🏭</h1>
 
     <p id="dialogue">Loading game...</p>
 
@@ -72,7 +77,7 @@
 
 <script type="module">
 
-    import init, { Game } from "./pkg/SQLFactoryGame.js";
+    import init, { Game } from "./pkg/sql_factory_game.js";
 
     async function startGame() {
 
@@ -105,13 +110,17 @@
         });
 
         updateScreen();
+
         continueButton.disabled = false;
     }
 
     startGame().catch(error => {
+
         console.error(error);
+
         document.getElementById("dialogue").textContent =
             "Unable to load the game. Check the browser console.";
+
     });
 
 </script>
