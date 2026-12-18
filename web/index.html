@@ -8,54 +8,162 @@
     <title>SQLFactoryGame</title>
 
     <style>
-        body {
-            background-color: #121212;
-            color: white;
-            font-family: Arial, sans-serif;
+        * {
+            box-sizing: border-box;
+        }
 
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #15283d;
+            font-family: Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-
-            min-height: 100vh;
-            margin: 0;
+            padding: 12px;
         }
 
         #game {
-            background-color: #242424;
-            padding: 40px;
-            border-radius: 12px;
-            text-align: center;
+            position: relative;
+            width: min(100%, 900px);
+            aspect-ratio: 2 / 3;
+            max-height: 95vh;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 3px solid #18243a;
 
-            width: 500px;
-            max-width: 80%;
+            background-image:
+                    linear-gradient(
+                            rgba(12, 32, 50, 0.15),
+                            rgba(12, 32, 50, 0.15)
+                    ),
+                    url("./images/factory-background.png");
+
+            background-size: cover;
+            background-position: center;
+        }
+
+        #title {
+            position: absolute;
+            top: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 76%;
+            z-index: 4;
+
+            padding: 12px 18px;
+            background: linear-gradient(#d1d9e3, #7d91a7);
+            color: #17212d;
+            border: 4px solid #2b4059;
+            border-radius: 22px;
+            box-shadow: 0 5px 0 #13263c;
+
+            font-size: clamp(20px, 5vw, 52px);
+            font-weight: 900;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        #character {
+            position: absolute;
+            bottom: 13%;
+            left: -3%;
+            width: 71%;
+            max-height: 70%;
+            object-fit: contain;
+            object-position: bottom left;
+            z-index: 2;
+        }
+
+        #speech-bubble {
+            position: absolute;
+            top: 21%;
+            right: 5%;
+            width: 65%;
+            min-height: 22%;
+            padding: 7% 5% 5%;
+
+            background: #fff8eb;
+            color: #20242d;
+            border: 4px solid #263449;
+            border-radius: 35px;
+            z-index: 3;
+
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+        }
+
+        #speech-bubble::after {
+            content: "";
+            position: absolute;
+            top: 90%;
+            left: 7%;
+            width: 34px;
+            height: 34px;
+            background: #fff8eb;
+            border-left: 4px solid #263449;
+            border-bottom: 4px solid #263449;
+            transform: skewY(-35deg) rotate(-12deg);
+            z-index: -1;
+        }
+
+        #speaker {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 22px;
+
+            background: #283f63;
+            color: white;
+            border: 3px solid white;
+            border-radius: 14px;
+
+            font-size: clamp(14px, 2.5vw, 25px);
+            font-weight: bold;
+            white-space: nowrap;
+            text-align: center;
         }
 
         #dialogue {
-            font-size: 20px;
-            line-height: 1.6;
-            min-height: 100px;
+            margin: 0;
+            font-size: clamp(15px, 2.7vw, 29px);
+            line-height: 1.45;
+            overflow-wrap: break-word;
         }
 
-        button {
-            padding: 12px 30px;
-            font-size: 16px;
+        #controls {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 14%;
+            background: rgba(22, 33, 55, 0.96);
+            border-top: 3px solid #8797aa;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 4%;
+            z-index: 5;
+        }
 
-            background-color: #4CAF50;
+        #continue-button {
+            background: linear-gradient(#64bf60, #2e843f);
             color: white;
+            border: 3px solid #174923;
+            border-radius: 18px;
+            box-shadow: 0 5px 0 #153a22;
 
-            border: none;
-            border-radius: 6px;
-
+            padding: 12px 28px;
+            font-size: clamp(16px, 3vw, 30px);
+            font-weight: bold;
             cursor: pointer;
         }
 
-        button:hover {
-            background-color: #45a049;
+        #continue-button:hover {
+            filter: brightness(1.12);
         }
 
-        button:disabled {
-            background-color: #666;
+        #continue-button:disabled {
+            opacity: 0.6;
             cursor: not-allowed;
         }
     </style>
@@ -65,13 +173,33 @@
 
 <div id="game">
 
-    <h1>SQL Factory 🏭</h1>
+    <div id="title">
+        SQL Factory 🏭
+    </div>
 
-    <p id="dialogue">Loading game...</p>
+    <img
+            id="character"
+            src="./images/plant-manager.png"
+            alt="Plant Manager"
+    >
 
-    <button id="continue-button" disabled>
-        Continue
-    </button>
+    <div id="speech-bubble">
+
+        <div id="speaker">
+            Plant Manager
+        </div>
+
+        <p id="dialogue">
+            Loading game...
+        </p>
+
+    </div>
+
+    <div id="controls">
+        <button id="continue-button" disabled>
+            Continue ▶
+        </button>
+    </div>
 
 </div>
 
@@ -85,28 +213,39 @@
 
         const game = new Game();
 
+        const speakerElement =
+            document.getElementById("speaker");
+
         const dialogueElement =
             document.getElementById("dialogue");
 
         const continueButton =
             document.getElementById("continue-button");
 
+        const characterElement =
+            document.getElementById("character");
+
         function updateScreen() {
+
+            if (game.is_finished()) {
+                speakerElement.style.display = "none";
+                characterElement.style.display = "none";
+                dialogueElement.textContent =
+                    "End of Introduction";
+                continueButton.style.display = "none";
+                return;
+            }
+
+            speakerElement.textContent =
+                game.current_speaker();
 
             dialogueElement.textContent =
                 game.current_dialogue();
-
-            if (game.is_finished()) {
-                continueButton.style.display = "none";
-            }
         }
 
         continueButton.addEventListener("click", () => {
-
             game.continue_dialogue();
-
             updateScreen();
-
         });
 
         updateScreen();
@@ -115,12 +254,10 @@
     }
 
     startGame().catch(error => {
-
         console.error(error);
 
         document.getElementById("dialogue").textContent =
-            "Unable to load the game. Check the browser console.";
-
+            "Unable to load game. Check the console.";
     });
 
 </script>
