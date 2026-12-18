@@ -566,20 +566,74 @@
             margin-top: 0;
         }
 
-        #workstation-controls button {
-            padding: 12px 25px;
-            margin: 5px;
+        /* Interactive DCL controls */
 
+        #dcl-choices {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(130px, 1fr)
+            );
+
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        #workstation-controls button {
+            padding: 12px 18px;
+
+            background: #355e82;
+            color: white;
+
+            border: 2px solid #91bbda;
+            border-radius: 8px;
+
+            font-size: 15px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        #workstation-controls button:not(:disabled):hover {
+            background: #4c80aa;
+        }
+
+        #workstation-controls button:disabled {
             background: #666b73;
             color: #d3d3d3;
 
-            border: 2px solid #888;
-            border-radius: 8px;
-
-            font-size: 16px;
-            font-weight: bold;
+            border-color: #888;
+            opacity: 0.6;
 
             cursor: not-allowed;
+        }
+
+        #dcl-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        #dcl-actions button {
+            flex: 1;
+        }
+
+        #dcl-undo {
+            background: #9a7045;
+        }
+
+        #dcl-submit {
+            background: #468b4c;
+        }
+
+        #dcl-submit[hidden] {
+            display: none;
+        }
+
+        #dcl-feedback {
+            min-height: 24px;
+            font-weight: bold;
         }
 
         .coming-soon {
@@ -744,20 +798,20 @@ REVOKE privileges ON TABLE object_name FROM user;</pre>
         </div>
 
         <div id="workstation-controls">
+            <h3 id="step-instruction">
+                Choose an Action
+            </h3>
+            <div id="dcl-choices"></div>
+            <p id="dcl-feedback" aria-live="polite"></p>
+            <div id="dcl-actions">
+                <button type="button" id="dcl-undo">
+                    ↶ Undo
+                </button>
 
-            <h3>Choose an Action</h3>
-
-            <button type="button" disabled>
-                GRANT
-            </button>
-
-            <button type="button" disabled>
-                REVOKE
-            </button>
-
-            <p class="coming-soon">
-                Training exercises will be available soon!
-            </p>
+                <button type="button" id="dcl-submit" hidden>
+                    Submit SQL
+                </button>
+            </div>
 
         </div>
 
@@ -824,6 +878,27 @@ REVOKE privileges ON TABLE object_name FROM user;</pre>
 
         const dclWorkstation =
             document.getElementById("dcl-workstation");
+
+        const orderText =
+            document.getElementById("order-text");
+
+        const sqlPreview =
+            document.getElementById("sql-preview");
+
+        const stepInstruction =
+            document.getElementById("step-instruction");
+
+        const dclChoices =
+            document.getElementById("dcl-choices");
+
+        const dclFeedback =
+            document.getElementById("dcl-feedback");
+
+        const undoButton =
+            document.getElementById("dcl-undo");
+
+        const submitButton =
+            document.getElementById("dcl-submit");
 
         const speechBubble =
             document.getElementById("speech-bubble");
@@ -950,22 +1025,140 @@ REVOKE privileges ON TABLE object_name FROM user;</pre>
                 entry.text.replaceAll("{player_name}", playerName);
         }
 
+        // Create a choice button.
+
+        function createDclChoice(label, callback, disabled = false) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = label;
+            button.disabled = disabled;
+
+            button.addEventListener("click", callback);
+
+            dclChoices.appendChild(button);
+        }
+
+
+// Render the current DCL exercise.
+
+        function renderDclExercise() {
+            dclChoices.replaceChildren();
+            sqlPreview.textContent = game.dcl_sql();
+            submitButton.hidden = true;
+
+            // Stop if the player already passed.
+            if (game.dcl_has_passed()) {
+                stepInstruction.textContent =
+                    "Corporate Order Complete!";
+                undoButton.disabled = true;
+                return;
+            }
+
+            const step = game.dcl_step();
+
+            if (step === 0) {
+                stepInstruction.textContent =
+                    "Step 1: Choose GRANT or REVOKE.";
+
+                createDclChoice("GRANT", () => {
+                    game.dcl_select_action("GRANT");
+                    dclFeedback.textContent = "";
+                    renderDclExercise();
+
+                });
+                createDclChoice("REVOKE", () => {}, true);
+
+            } else if (step === 1) {
+                stepInstruction.textContent =
+                    "Step 2: Select the privilege.";
+
+                const privileges = [
+                    "ALL PRIVILEGES",
+                    "SELECT",
+                    "INSERT",
+                    "UPDATE",
+                    "DELETE"
+                ];
+
+                privileges.forEach(privilege => {
+                    createDclChoice(privilege, () => {
+                        game.dcl_select_privilege(privilege);
+                        dclFeedback.textContent = "";
+                        renderDclExercise();
+                    });
+                });
+
+            } else if (step === 2) {
+
+                stepInstruction.textContent =
+                    "Step 3: Select the database table.";
+
+                const tables = [
+                    "production_orders",
+                    "inventory",
+                    "payroll"
+                ];
+
+                tables.forEach(table => {
+
+                    createDclChoice(table, () => {
+                        game.dcl_select_table(table);
+                        dclFeedback.textContent = "";
+                        renderDclExercise();
+                    });
+                });
+            } else if (step === 3) {
+
+                stepInstruction.textContent =
+                    "Step 4: Select the employee.";
+
+                const users = [
+                    game.player_name(),
+                    "Sam",
+                    "Alex"
+                ];
+
+                new Set(users).forEach(user => {
+                    createDclChoice(user, () => {
+                        game.dcl_select_user(user);
+                        dclFeedback.textContent = "";
+                        renderDclExercise();
+                    });
+                });
+
+            } else {
+
+                stepInstruction.textContent =
+                    "Review your SQL statement.";
+                submitButton.hidden = false;
+            }
+
+            undoButton.disabled = step === 0;
+        }
         // Display the DCL workstation
         function showDclWorkstation() {
-            // Exit DCL dialogue mode
             dclMode = false;
-            // Hide department selection
             departmentMenu.hidden = true;
-            // Hide Plant Manager dialogue
             speechBubble.style.display = "none";
-            // Display DCL workstation
             dclWorkstation.hidden = false;
-            // Keep navigation available
             document.getElementById("back-to-menu").hidden = false;
-            // Hide Continue
             continueButton.style.display = "none";
-            // Keep Plant Manager illustration visible
             characterElement.style.display = "";
+            // Start a fresh exercise.
+            game.dcl_reset();
+
+            // Display the first Corporate Order.
+            orderText.textContent =
+                "Corporate Order #001: Grant " +
+                game.player_name() +
+                " full privileges on the production_orders table.";
+
+            dclFeedback.textContent = "";
+
+            // Generate the first set of buttons.
+            renderDclExercise();
         }
 
         // Return to the department menu
@@ -979,14 +1172,37 @@ REVOKE privileges ON TABLE object_name FROM user;</pre>
         }
 
         // Return to department selection
-
         const backToMenuButton =
             document.getElementById("back-to-menu");
-
         backToMenuButton.addEventListener("click", () => {
-
             returnToDepartmentMenu();
 
+        });
+
+        // Undo the most recent DCL selection.
+        undoButton.addEventListener("click", () => {
+            game.dcl_undo();
+            dclFeedback.textContent = "";
+            renderDclExercise();
+        });
+
+
+// Submit the current SQL statement.
+
+        submitButton.addEventListener("click", () => {
+            const passed = game.dcl_submit();
+            if (passed) {
+                dclFeedback.style.color = "#8fe69d";
+                dclFeedback.textContent =
+                    "PASS! Corporate approved your SQL statement.";
+
+            } else {
+                dclFeedback.style.color = "#ff9797";
+                dclFeedback.textContent =
+                    "FAIL! That statement doesn't match the Corporate Order. Use Undo to correct your selections.";
+
+            }
+            renderDclExercise();
         });
 
         // Update the game screen
